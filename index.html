@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Customer Support Agent</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #0f0f1a;
+            color: #ffffff;
+            min-height: 100vh;
+        }
+
+        /* Auth Pages */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .auth-box {
+            background: #1a1a2e;
+            border-radius: 20px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            border: 1px solid #2a2a4a;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.2);
+        }
+
+        .auth-logo {
+            text-align: center;
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .auth-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 32px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        .form-label {
+            display: block;
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 6px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 10px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .form-input:focus { border-color: #667eea; }
+
+        .btn-auth {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+
+        .btn-auth:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .auth-switch a {
+            color: #667eea;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .auth-error {
+            background: #3a1a1a;
+            color: #f44336;
+            border: 1px solid #f44336;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        .auth-success {
+            background: #1a3a1a;
+            color: #4caf50;
+            border: 1px solid #4caf50;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+
+        /* Main App */
+        .app { display: none; }
+
+        .nav {
+            background: #1a1a2e;
+            padding: 16px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #2a2a4a;
+        }
+
+        .nav-logo {
+            font-size: 18px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .nav-business {
+            font-size: 13px;
+            color: #888;
+        }
+
+        .nav-tabs { display: flex; gap: 8px; }
+
+        .nav-tab {
+            padding: 8px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.3s;
+            background: transparent;
+            color: #888;
+        }
+
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-logout {
+            padding: 8px 16px;
+            background: #3a1a1a;
+            color: #f44336;
+            border: 1px solid #f44336;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: all 0.3s;
+        }
+
+        .btn-logout:hover { background: #f44336; color: white; }
+
+        .page { display: none; padding: 32px; }
+        .page.active { display: block; }
+
+        /* Admin Grid */
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: #1a1a2e;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #2a2a4a;
+        }
+
+        .card h2 { font-size: 18px; margin-bottom: 16px; color: #667eea; }
+
+        .upload-area {
+            border: 2px dashed #2a2a4a;
+            border-radius: 12px;
+            padding: 32px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 16px;
+        }
+
+        .upload-area:hover { border-color: #667eea; }
+        .upload-area p { color: #888; font-size: 14px; margin-top: 8px; }
+
+        .input-field {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 12px;
+            outline: none;
+            transition: border 0.3s;
+        }
+
+        .input-field:focus { border-color: #667eea; }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        .status-msg {
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        .status-success { background: #1a3a1a; color: #4caf50; border: 1px solid #4caf50; }
+        .status-error { background: #3a1a1a; color: #f44336; border: 1px solid #f44336; }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: #1a1a2e;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #2a2a4a;
+        }
+
+        .stat-number {
+            font-size: 32px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-label { font-size: 12px; color: #888; margin-top: 4px; }
+
+        /* Leads Table */
+        .leads-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+
+        .leads-table th {
+            background: #0f0f1a;
+            padding: 10px 12px;
+            text-align: left;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .leads-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #2a2a4a;
+            color: #ccc;
+        }
+
+        .leads-table tr:hover td { background: #0f0f1a; }
+
+        /* Chat Widget */
+        .chat-demo { max-width: 420px; margin: 0 auto; }
+
+        .chat-widget {
+            background: #1a1a2e;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            border: 1px solid #2a2a4a;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-avatar {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .chat-header-info h3 { font-size: 16px; font-weight: 600; }
+        .chat-header-info p { font-size: 12px; opacity: 0.8; }
+        .online-dot { width: 8px; height: 8px; background: #4caf50; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+        .chat-messages {
+            height: 380px;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 2px; }
+
+        .msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .msg-bot {
+            background: #0f0f1a;
+            color: #ccc;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-user {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg-time { font-size: 10px; opacity: 0.5; margin-top: 4px; }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: #0f0f1a;
+            border-radius: 16px;
+            align-self: flex-start;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid #2a2a4a;
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 24px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input:focus { border-color: #667eea; }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover { transform: scale(1.1); }
+
+        .lead-form {
+            background: #0f0f1a;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 16px;
+            border: 1px solid #2a2a4a;
+            display: none;
+        }
+
+        .lead-form h4 { color: #667eea; margin-bottom: 12px; font-size: 14px; }
+
+        .lead-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #1a1a2e;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+
+        .lead-input:focus { border-color: #667eea; }
+
+        .btn-small {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        /* Export button */
+        .btn-export {
+            padding: 10px 20px;
+            background: #1a3a1a;
+            color: #4caf50;
+            border: 1px solid #4caf50;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-export:hover { background: #4caf50; color: white; }
+
+        @media (max-width: 768px) {
+            .admin-grid { grid-template-columns: 1fr; }
+            .stats-grid { grid-template-columns: 1fr; }
+            .nav { padding: 12px 16px; }
+            .page { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Login Page -->
+    <div id="login-page" class="auth-container">
+        <div class="auth-box">
+            <div class="auth-logo">🤖</div>
+            <div class="auth-title">AI Support Agent</div>
+            <div class="auth-subtitle">Login to manage your AI chatbot</div>
+            <div class="auth-error" id="login-error"></div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="login-email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="login-password" placeholder="••••••••" onkeypress="if(event.key==='Enter') login()">
+            </div>
+            <button class="btn-auth" onclick="login()">Login</button>
+            <div class="auth-switch">
+                Don't have an account? <a onclick="showRegister()">Register here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Page -->
+    <div id="register-page" class="auth-container" style="display:none">
+        <div class="auth-box">
+            <div class="auth-logo">🚀</div>
+            <div class="auth-title">Create Account</div>
+            <div class="auth-subtitle">Set up your AI chatbot in minutes</div>
+            <div class="auth-error" id="register-error"></div>
+            <div class="auth-success" id="register-success"></div>
+            <div class="form-group">
+                <label class="form-label">Business Name</label>
+                <input type="text" class="form-input" id="reg-business" placeholder="e.g. Brew Haven Coffee Shop">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="reg-email" placeholder="your@email.com">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="reg-password" placeholder="••••••••">
+            </div>
+            <button class="btn-auth" onclick="register()">Create Account</button>
+            <div class="auth-switch">
+                Already have an account? <a onclick="showLogin()">Login here</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="app" class="app">
+        <div class="nav">
+            <div class="nav-logo">🤖 AI Support Agent</div>
+            <div class="nav-tabs">
+                <button class="nav-tab active" onclick="showPage('chat', this)">💬 Chat</button>
+                <button class="nav-tab" onclick="showPage('admin', this)">⚙️ Admin</button>
+                <button class="nav-tab" onclick="showPage('leads', this)">👥 Leads</button>
+            </div>
+            <div class="nav-right">
+                <span class="nav-business" id="nav-business-name"></span>
+                <button class="btn-logout" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- Chat Page -->
+        <div class="page active" id="page-chat">
+            <div style="text-align: center; margin-bottom: 32px;">
+                <h1 style="font-size: 28px; margin-bottom: 8px;">
+                    <span style="background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        AI Customer Support
+                    </span>
+                </h1>
+                <p style="color: #888; font-size: 15px;">Powered by ChatGPT • Available 24/7 • Instant Responses</p>
+            </div>
+
+            <div class="chat-demo">
+                <div class="chat-widget">
+                    <div class="chat-header">
+                        <div class="chat-avatar">🤖</div>
+                        <div class="chat-header-info">
+                            <h3 id="chat-business-name">AI Support Assistant</h3>
+                            <p><span class="online-dot"></span>Online • Replies instantly</p>
+                        </div>
+                    </div>
+
+                    <div class="chat-messages" id="chat-messages">
+                        <div class="msg msg-bot">
+                            👋 Hello! I'm your AI assistant. How can I help you today?
+                            <div class="msg-time">Just now</div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input-area">
+                        <input type="text" class="chat-input" id="chat-input" placeholder="Type your message..." onkeypress="handleKey(event)">
+                        <button class="send-btn" onclick="sendMessage()">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+                                <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lead-form" id="lead-form">
+                    <h4>📋 Leave your details and we'll get back to you!</h4>
+                    <input type="text" class="lead-input" id="lead-name" placeholder="Your Name">
+                    <input type="email" class="lead-input" id="lead-email" placeholder="Your Email">
+                    <input type="tel" class="lead-input" id="lead-phone" placeholder="Your Phone (optional)">
+                    <button class="btn-small" onclick="submitLead()">Submit Details</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Page -->
+        <div class="page" id="page-admin">
+            <div class="admin-grid">
+                <div class="card">
+                    <h2>📦 Upload Product Catalog</h2>
+                    <p style="color: #888; font-size: 13px; margin-bottom: 16px;">Upload your product catalog, menu or service guide as PDF</p>
+                    <div class="upload-area" onclick="document.getElementById('catalog-file').click()">
+                        <div style="font-size: 40px;">📄</div>
+                        <p style="font-weight: 600; color: #ccc;">Click to upload PDF</p>
+                        <p>Product catalog, menu, services guide</p>
+                        <p style="font-size: 12px; margin-top: 8px; color: #555;">Max 50MB • PDF only</p>
+                    </div>
+                    <input type="file" id="catalog-file" accept=".pdf" style="display:none" onchange="uploadCatalog()">
+                    <div class="status-msg" id="upload-status"></div>
+                </div>
+
+                <div class="card">
+                    <h2>📊 Dashboard</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-leads">0</div>
+                            <div class="stat-label">Total Leads</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number" id="total-chats">0</div>
+                            <div class="stat-label">Total Chats</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">24/7</div>
+                            <div class="stat-label">Uptime</div>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="loadStats()" style="margin-bottom: 12px;">🔄 Refresh Stats</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leads Page -->
+        <div class="page" id="page-leads">
+            <div style="max-width: 1200px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="color: #667eea;">👥 Customer Leads</h2>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn-export" onclick="exportLeads()">📥 Export CSV</button>
+                        <button class="btn btn-primary" style="width: auto; padding: 10px 24px;" onclick="loadLeads()">🔄 Refresh</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <table class="leads-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Phone</th>
+                                <th>Message</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leads-tbody">
+                            <tr><td colspan="6" style="text-align:center; color:#888; padding: 32px;">No leads yet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let token = localStorage.getItem('token');
+        let businessName = localStorage.getItem('businessName');
+        let messageCount = 0;
+
+        // Check if already logged in
+        if (token) {
+            showApp();
+        }
+
+        function showApp() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('app').style.display = 'block';
+            document.getElementById('nav-business-name').textContent = businessName || '';
+            document.getElementById('chat-business-name').textContent = (businessName || 'AI Support') + ' Assistant';
+            loadStats();
+        }
+
+        function showRegister() {
+            document.getElementById('login-page').style.display = 'none';
+            document.getElementById('register-page').style.display = 'flex';
+        }
+
+        function showLogin() {
+            document.getElementById('register-page').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+        }
+
+        async function login() {
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+            const error = document.getElementById('login-error');
+
+            if (!email || !password) {
+                error.style.display = 'block';
+                error.textContent = 'Please fill in all fields!';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    token = data.token;
+                    businessName = data.business_name;
+                    localStorage.setItem('token', token);
+                    localStorage.setItem('businessName', businessName);
+                    error.style.display = 'none';
+                    showApp();
+                } else {
+                    error.style.display = 'block';
+                    error.textContent = data.detail || 'Login failed!';
+                }
+            } catch (err) {
+                error.style.display = 'block';
+                error.textContent = 'Connection error. Make sure server is running!';
+            }
+        }
+
+        async function register() {
+            const business_name = document.getElementById('reg-business').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-password').value;
+            const error = document.getElementById('register-error');
+            const success = document.getElementById('register-success');
+
+            if (!business_name || !email || !password) {
+                error.style.display = 'block';
+                error.textContent = 'Please fill in all fields!';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, password, business_name })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    error.style.display = 'none';
+                    success.style.display = 'block';
+                    success.textContent = '✅ Account created! Please login.';
+                    setTimeout(showLogin, 2000);
+                } else {
+                    error.style.display = 'block';
+                    error.textContent = data.detail || 'Registration failed!';
+                }
+            } catch (err) {
+                error.style.display = 'block';
+                error.textContent = 'Connection error!';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('token');
+            localStorage.removeItem('businessName');
+            token = null;
+            businessName = null;
+            document.getElementById('app').style.display = 'none';
+            document.getElementById('login-page').style.display = 'flex';
+        }
+
+        function showPage(page, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('page-' + page).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (page === 'leads') loadLeads();
+            if (page === 'admin') loadStats();
+        }
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+            messageCount++;
+
+            const typing = addTyping();
+
+            try {
+                const response = await fetch('http://localhost:8000/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: message, name: 'Customer' })
+                });
+                const data = await response.json();
+                typing.remove();
+                addMessage('bot', data.answer);
+
+                if (messageCount === 3) {
+                    document.getElementById('lead-form').style.display = 'block';
+                }
+            } catch (error) {
+                typing.remove();
+                addMessage('bot', 'Sorry, having trouble connecting. Please try again!');
+            }
+        }
+
+        function addMessage(type, text) {
+            const messages = document.getElementById('chat-messages');
+            const msg = document.createElement('div');
+            msg.className = `msg msg-${type}`;
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            msg.innerHTML = `${text}<div class="msg-time">${time}</div>`;
+            messages.appendChild(msg);
+            messages.scrollTop = messages.scrollHeight;
+            return msg;
+        }
+
+        function addTyping() {
+            const messages = document.getElementById('chat-messages');
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator';
+            typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            messages.appendChild(typing);
+            messages.scrollTop = messages.scrollHeight;
+            return typing;
+        }
+
+        function handleKey(event) {
+            if (event.key === 'Enter') sendMessage();
+        }
+
+        async function submitLead() {
+            const name = document.getElementById('lead-name').value;
+            const email = document.getElementById('lead-email').value;
+            const phone = document.getElementById('lead-phone').value;
+
+            if (!name || !email) {
+                alert('Please fill in name and email!');
+                return;
+            }
+
+            await fetch('http://localhost:8000/capture-lead', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, phone, message: 'From chat widget' })
+            });
+
+            document.getElementById('lead-form').style.display = 'none';
+            addMessage('bot', `Thank you ${name}! We will contact you shortly. 😊`);
+        }
+
+        async function uploadCatalog() {
+            const file = document.getElementById('catalog-file').files[0];
+            const status = document.getElementById('upload-status');
+
+            status.style.display = 'block';
+            status.className = 'status-msg';
+            status.textContent = '⏳ Uploading and processing catalog...';
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('http://localhost:8000/upload-catalog', {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${token}` },
+                    body: formData
+                });
+                const data = await response.json();
+                status.className = 'status-msg status-success';
+                status.textContent = '✅ ' + data.message;
+            } catch (error) {
+                status.className = 'status-msg status-error';
+                status.textContent = '❌ Upload failed. Please try again.';
+            }
+        }
+
+        async function loadStats() {
+            try {
+                const leadsRes = await fetch('http://localhost:8000/leads', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const leadsData = await leadsRes.json();
+                document.getElementById('total-leads').textContent = leadsData.leads.length;
+
+                const chatsRes = await fetch('http://localhost:8000/conversations', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const chatsData = await chatsRes.json();
+                document.getElementById('total-chats').textContent = chatsData.conversations.length;
+            } catch (error) {
+                console.log('Error loading stats');
+            }
+        }
+
+        async function loadLeads() {
+            try {
+                const response = await fetch('http://localhost:8000/leads', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+                const tbody = document.getElementById('leads-tbody');
+
+                if (data.leads.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; color:#888; padding: 32px;">No leads yet</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = data.leads.map(lead => `
+                    <tr>
+                        <td>${lead.id}</td>
+                        <td>${lead.name}</td>
+                        <td>${lead.email}</td>
+                        <td>${lead.phone}</td>
+                        <td>${lead.message}</td>
+                        <td>${lead.created_at.split('.')[0]}</td>
+                    </tr>
+                `).join('');
+            } catch (error) {
+                console.log('Error loading leads');
+            }
+        }
+
+        async function exportLeads() {
+            try {
+                const response = await fetch('http://localhost:8000/export-leads', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await response.json();
+
+                const blob = new Blob([data.csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'leads.csv';
+                a.click();
+            } catch (error) {
+                alert('Error exporting leads!');
+            }
+        }
+    </script>
+</body>
+</html>

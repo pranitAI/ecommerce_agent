@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Support Chat</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .chat-widget {
+            width: 380px;
+            background: #1a1a2e;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+            border: 1px solid #2a2a4a;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-avatar {
+            width: 44px;
+            height: 44px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .chat-header-info h3 { font-size: 16px; font-weight: 600; color: white; }
+        .chat-header-info p { font-size: 12px; color: rgba(255,255,255,0.8); }
+        .online-dot { width: 8px; height: 8px; background: #4caf50; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+        .chat-messages {
+            height: 380px;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #0f0f1a;
+        }
+
+        .chat-messages::-webkit-scrollbar { width: 4px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: #2a2a4a; border-radius: 2px; }
+
+        .msg {
+            max-width: 80%;
+            padding: 10px 14px;
+            border-radius: 16px;
+            font-size: 14px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .msg-bot {
+            background: #1a1a2e;
+            color: #ccc;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg-user {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg-time { font-size: 10px; opacity: 0.5; margin-top: 4px; }
+
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 12px 16px;
+            background: #1a1a2e;
+            border-radius: 16px;
+            align-self: flex-start;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            background: #667eea;
+            border-radius: 50%;
+            animation: typing 1s infinite;
+        }
+
+        .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes typing { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+
+        .chat-input-area {
+            padding: 16px;
+            border-top: 1px solid #2a2a4a;
+            display: flex;
+            gap: 8px;
+            background: #1a1a2e;
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 10px 16px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 24px;
+            color: white;
+            font-size: 14px;
+            outline: none;
+        }
+
+        .chat-input:focus { border-color: #667eea; }
+
+        .send-btn {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .send-btn:hover { transform: scale(1.1); }
+
+        .lead-form {
+            background: #1a1a2e;
+            padding: 20px;
+            border-top: 1px solid #2a2a4a;
+            display: none;
+        }
+
+        .lead-form h4 { color: #667eea; margin-bottom: 12px; font-size: 14px; }
+
+        .lead-input {
+            width: 100%;
+            padding: 10px 14px;
+            background: #0f0f1a;
+            border: 1px solid #2a2a4a;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+
+        .lead-input:focus { border-color: #667eea; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .powered-by {
+            text-align: center;
+            padding: 8px;
+            font-size: 11px;
+            color: #444;
+            background: #0f0f1a;
+        }
+
+        .powered-by a { color: #667eea; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="chat-widget">
+        <div class="chat-header">
+            <div class="chat-avatar">🤖</div>
+            <div class="chat-header-info">
+                <h3 id="business-name">AI Support Assistant</h3>
+                <p><span class="online-dot"></span>Online • Replies instantly</p>
+            </div>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+            <div class="msg msg-bot">
+                👋 Hello! How can I help you today?
+                <div class="msg-time">Just now</div>
+            </div>
+        </div>
+
+        <div class="chat-input-area">
+            <input type="text" class="chat-input" id="chat-input" 
+                placeholder="Type your message..." 
+                onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="white">
+                    <path d="M2 21l21-9L2 3v7l15 2-15 2v7z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="lead-form" id="lead-form">
+            <h4>📋 Leave your details and we'll contact you!</h4>
+            <input type="text" class="lead-input" id="lead-name" placeholder="Your Name">
+            <input type="email" class="lead-input" id="lead-email" placeholder="Your Email">
+            <input type="tel" class="lead-input" id="lead-phone" placeholder="Your Phone (optional)">
+            <button class="btn-submit" onclick="submitLead()">Submit</button>
+        </div>
+
+        <div class="powered-by">
+            Powered by <a href="#">AI Support Agent</a>
+        </div>
+    </div>
+
+    <script>
+        let messageCount = 0;
+        const API_URL = 'http://localhost:8000';
+
+        async function sendMessage() {
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            addMessage('user', message);
+            input.value = '';
+            messageCount++;
+
+            const typing = addTyping();
+
+            try {
+                const response = await fetch(`${API_URL}/chat`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question: message, name: 'Customer' })
+                });
+                const data = await response.json();
+                typing.remove();
+                addMessage('bot', data.answer);
+
+                if (messageCount === 3) {
+                    document.getElementById('lead-form').style.display = 'block';
+                }
+            } catch (error) {
+                typing.remove();
+                addMessage('bot', 'Sorry, having trouble connecting. Please try again!');
+            }
+        }
+
+        function addMessage(type, text) {
+            const messages = document.getElementById('chat-messages');
+            const msg = document.createElement('div');
+            msg.className = `msg msg-${type}`;
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            msg.innerHTML = `${text}<div class="msg-time">${time}</div>`;
+            messages.appendChild(msg);
+            messages.scrollTop = messages.scrollHeight;
+            return msg;
+        }
+
+        function addTyping() {
+            const messages = document.getElementById('chat-messages');
+            const typing = document.createElement('div');
+            typing.className = 'typing-indicator';
+            typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            messages.appendChild(typing);
+            messages.scrollTop = messages.scrollHeight;
+            return typing;
+        }
+
+        async function submitLead() {
+            const name = document.getElementById('lead-name').value;
+            const email = document.getElementById('lead-email').value;
+            const phone = document.getElementById('lead-phone').value;
+
+            if (!name || !email) {
+                alert('Please fill in name and email!');
+                return;
+            }
+
+            await fetch(`${API_URL}/capture-lead`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email, phone, message: 'From chat widget' })
+            });
+
+            document.getElementById('lead-form').style.display = 'none';
+            addMessage('bot', `Thank you ${name}! We will contact you shortly. 😊`);
+        }
+    </script>
+</body>
+</html>
